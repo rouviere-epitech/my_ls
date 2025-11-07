@@ -144,14 +144,14 @@ int my_ls(char *argv[])
     struct stat sb;
     int fd = 0;
 
+    if (argv[1] == NULL)
+        return print_working_directory(".");
     if (argv[1][0] == '-' && argv[1][1] == 'd' && argv[2] == NULL)
         return my_putstr(".\n");
     if (argv[1][0] == '-' && argv[1][1] == 'd' && stat(argv[2], &sb) != -1) {
         my_putstr(argv[2]);
         return my_putchar('\n');
     }
-    if (argv[1] == NULL)
-        return print_working_directory(".");
     if (argv[1][0] == '.')
         return print_working_directory(argv[1]);
     if (stat(argv[1], &sb) != -1)
