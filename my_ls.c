@@ -14,22 +14,56 @@
 #include <dirent.h>
 #include "include/my.h"
 
+static int decaps_alpha(int x, char *str, int i)
+{
+    x = str[i];
+    if (x > 64 && x < 91)
+        x += 32;
+    return x;
+}
+
+static char try_first_letter(char c, char *str, int i)
+{
+    c = decaps_alpha(c, str, i);
+    if (str[0] == '.' && str[1] != '.')
+        c = str[1];
+    return c;
+}
+
+static char *compare_strings(int save_pos, char **array, char *max, int i)
+{
+    int t = 0;
+    int a = 0;
+
+    for (int x = 0; x <= save_pos; x++) {
+        i = 0;
+        a = 0;
+        a = try_first_letter(a, max, i);
+        t = try_first_letter(t, array[x], i);
+        while (t == max[i]) {
+            i++;
+            t = decaps_alpha(t, array[x], i);
+            a = decaps_alpha(a, max, i);
+        }
+        if (t < a)
+            max = array[x];
+        i = 0;
+    }
+    return max;
+}
+
 static char *alpha_tri(int y, int save_pos, char **array, int z)
 {
     char *max = malloc(64 * sizeof(char));
     int i = 0;
+    int t = 0;
+    int a = 0;
 
-    max = "z";
-    for (int x = 0; x <= save_pos; x++) {
-        // while (array[x][i] == max[i])
-        //     i++;
-        if (array[x][i] < max[i])
-            max = array[x];
-        i = 0;
-    }
+    max = "{";
+    max = compare_strings(save_pos, array, max, i);
     while (array[z] != max)
         z++;
-    array[z] = "xxxxxxxxxx";
+    array[z] = "{";
     return max;
 }
 
@@ -45,12 +79,12 @@ static void correct_array(int pos, int z, char *max, char **array)
     }
     for (int a = 0; a != save_pos + 1; a++) {
         my_putstr(correct_array[a]);
-        my_putchar(' ');
+        my_putstr("  ");
     }
     free(correct_array);
 }
 
-static void print_working_directory(char *argv)
+static int print_working_directory(char *argv)
 {
     DIR *dirp;
     struct dirent *dp;
@@ -71,9 +105,10 @@ static void print_working_directory(char *argv)
     correct_array(pos, z, max, array);
     free(array);
     closedir(dirp);
+    return my_putchar('\n');;
 }
 
-static void print_working_directory_with_a(char *argv)
+static int print_working_directory_with_a(char *argv)
 {
     DIR *dirp;
     struct dirent *dp;
@@ -92,37 +127,40 @@ static void print_working_directory_with_a(char *argv)
     correct_array(pos, z, max, array);
     free(array);
     closedir(dirp);
+    return my_putchar('\n');;
 }
 
 static int type(char *argv[])
 {
+    if (argv[1][0] == '-' && argv[1][1] == 'a' && argv[2] == NULL)
+        return print_working_directory_with_a(".");
     if (argv[1][0] == '-' && argv[1][1] == 'a')
-        print_working_directory_with_a(argv[2]);
-    my_putchar('\n');
-    return 0;
+        return print_working_directory_with_a(argv[2]);
+    return 2;
 }
 
 int my_ls(char *argv[])
 {
     struct stat sb;
     int fd = 0;
+    int x = 0;
 
-    if (argv[1][0] == '.') {
-        print_working_directory(argv[1]);
-        my_putchar('\n');
-        return 0;
+    if (argv[1][0] == '-' && argv[1][1] == 'd' && argv[2] == NULL)
+        return my_putstr(".\n");
+    if (argv[1][0] == '-' && argv[1][1] == 'd') {
+        my_putstr(argv[2]);
+        return my_putchar('\n');
     }
-    if (stat(argv[1], &sb) != -1) {
-        print_working_directory(argv[1]);
-        my_putchar('\n');
-        return 0;
-    }
-    type(argv);
-    return 1;
+    if (argv[1] == NULL)
+        return print_working_directory(".");
+    if (argv[1][0] == '.')
+        return print_working_directory(argv[1]);
+    if (stat(argv[1], &sb) != -1)
+        return print_working_directory(argv[1]);
+    return type(argv);;
 }
 
 int main(int argc, char *argv[])
 {
-    my_ls(argv);
-    return 0;
+    return my_ls(argv);;
 }

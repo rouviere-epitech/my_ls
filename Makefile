@@ -10,7 +10,8 @@ SRC	=	lib/my/my_put_nbr.c \
 		lib/my/my_putstr.c \
 		lib/my/my_revstr.c \
 		lib/my/my_strlen.c \
-		lib/my/info_file.c
+		lib/my/info_file.c \
+		my_ls.c
 
 OBJ		= 	$(SRC:.c=.o)
 
